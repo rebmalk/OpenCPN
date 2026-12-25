@@ -530,6 +530,7 @@ public:
   wxCheckBox *m_pCheck_AlertDialog, *m_pCheck_AlertAudio;
   wxCheckBox *m_pCheck_Alert_Moored, *m_pCheck_Rollover_Class;
   wxCheckBox *m_pCheck_Rollover_COG, *m_pCheck_Rollover_CPA;
+  wxCheckBox *m_pCheck_Rollover_Name, *m_pCheck_Rollover_Flag;
   wxCheckBox *m_pCheck_Ack_Timout, *m_pCheck_Show_Area_Notices;
   wxCheckBox *m_pCheck_Draw_Target_Size, *m_pCheck_Draw_Realtime_Prediction;
   wxCheckBox *m_pCheck_Show_Target_Name;
@@ -601,7 +602,6 @@ public:
   wxCheckBox *pEnableTenHertz, *pTransparentToolbar;
   wxCheckBox *pAdvanceRouteWaypointOnArrivalOnly, *pTrackShowIcon;
   wxCheckBox *pTrackDaily, *pTrackHighlite;
-  wxStaticText *pStatic_CallSign;
 
 #if wxCHECK_VERSION(2, 9, 0)
 #if wxUSE_TIMEPICKCTRL

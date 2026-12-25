@@ -882,6 +882,8 @@ int MyConfig::LoadMyConfigRaw(bool bAsTemplate) {
   Read("AISTargetListColumnSpec", &g_AisTargetList_column_spec);
   Read("AISTargetListColumnOrder", &g_AisTargetList_column_order);
 
+  Read("bAISRolloverShowName", &g_bAISRolloverShowName);
+  Read("bAISRolloverShowFlag", &g_bAISRolloverShowFlag);
   Read("bAISRolloverShowClass", &g_bAISRolloverShowClass);
   Read("bAISRolloverShowCOG", &g_bAISRolloverShowCOG);
   Read("bAISRolloverShowCPA", &g_bAISRolloverShowCPA);
@@ -2270,6 +2272,8 @@ void MyConfig::UpdateSettings() {
   Write("S57QueryExtraDialogSizeX", g_S57_extradialog_sx);
   Write("S57QueryExtraDialogSizeY", g_S57_extradialog_sy);
 
+  Write("bAISRolloverShowName", g_bAISRolloverShowName);
+  Write("bAISRolloverShowFlag", g_bAISRolloverShowFlag);
   Write("bAISRolloverShowClass", g_bAISRolloverShowClass);
   Write("bAISRolloverShowCOG", g_bAISRolloverShowCOG);
   Write("bAISRolloverShowCPA", g_bAISRolloverShowCPA);

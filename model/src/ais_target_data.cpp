@@ -1053,23 +1053,45 @@ wxString AisTargetData::BuildQueryResult() {
 wxString AisTargetData::GetRolloverString() {
   wxString result;
   wxString t;
-  if (b_nameValid) {
-    result.Append("\"");
-    result.Append(GetFullName());
-    result.Append("\" ");
+
+  // Row 1: "Ship name" MMSI FL (Call sign)
+  if (g_bAISRolloverShowName) {
+    if (b_nameValid) {
+      result.Append("\"");
+      result.Append(GetFullName());
+      result.Append("\" ");
+    }
+    if (Class != AIS_GPSG_BUDDY) {
+      t.Printf("%09d", abs(MMSI));
+      result.Append(t);
+      result.Append(" ");
+      result.Append(GetCountryCode(false));
+    }
+    t = trimAISField(CallSign);
+    if (t.Len()) {
+      result.Append(" (");
+      result.Append(t);
+      result.Append(")");
+    }
   }
-  if (Class != AIS_GPSG_BUDDY) {
-    t.Printf("%09d", abs(MMSI));
-    result.Append(t);
-    result.Append(" ");
-    result.Append(GetCountryCode(false));
+
+  // Row 2: Ship name - Flag state. Use MMSI until the name is received.
+  if (g_bAISRolloverShowFlag) {
+    wxString row = GetFullName();
+    if (row.IsEmpty() && Class != AIS_GPSG_BUDDY)
+      row = wxString::Format("%09d", abs(MMSI));
+    wxString flag = GetCountryCode(true);
+    if (flag.Len()) {
+      if (row.Len()) row << " - ";
+      row << flag;
+    }
+    if (row.Len()) {
+      if (result.Len()) result << "\n";
+      result << row;
+    }
   }
-  t = trimAISField(CallSign);
-  if (t.Len()) {
-    result.Append(" (");
-    result.Append(t);
-    result.Append(")");
-  }
+
+  // Row 3: [Class] Type (Status)
   if (g_bAISRolloverShowClass || (Class == AIS_SART)) {
     if (result.Len()) result.Append("\n");
     result.Append("[");
@@ -1129,43 +1151,34 @@ wxString AisTargetData::GetRolloverString() {
     }
   }
 
-  if (g_bAISRolloverShowCOG && ((SOG <= 102.2) || b_SarAircraftPosnReport) &&
+  // Row 4: SOG COG Destination
+  if (g_bAISRolloverShowCOG &&
       !((Class == AIS_ATON) || (Class == AIS_BASE) || (Class == AIS_METEO))) {
-    if (result.Len()) result << "\n";
-
-    double speed_show = toUsrSpeed(SOG);
-    if (speed_show < 10.0)
-      result << wxString::Format("SOG %.2f ", speed_show) << getUsrSpeedUnit()
-             << " ";
-    else if (speed_show < 100.0)
-      result << wxString::Format("SOG %.1f ", speed_show) << getUsrSpeedUnit()
-             << " ";
-    else
-      result << wxString::Format("SOG %.0f ", speed_show) << getUsrSpeedUnit()
-             << " ";
-
-    int crs = wxRound(COG);
-    if (b_positionOnceValid) {
-      if (crs < 360) {
-        wxString magString, trueString;
+    wxString row;
+    if ((SOG <= 102.2) || b_SarAircraftPosnReport) {
+      row << wxString::Format("SOG %.1f ", toUsrSpeed(SOG)) << getUsrSpeedUnit()
+          << "  COG";
+      if (b_positionOnceValid && COG >= 0. && COG < 360.) {
+        if (g_bShowTrue || !g_bShowMag)
+          row << wxString::Format(" %03d%c", wxRound(COG) % 360, 0x00B0);
         if (g_bShowMag)
-          magString << wxString::Format(
-              wxString("%03d%c(M)  "),
-              static_cast<int>(m_callbacks.get_mag(COG)), 0x00B0);
-        if (g_bShowTrue)
-          trueString << wxString::Format(wxString("%03d%c "), (int)crs, 0x00B0);
-
-        result << trueString << magString;
-      }
-
-      else if (COG == 360.0)
-        result << _(" COG Unavailable");
-      else if (crs == 360)
-        result << wxString(" COG 000\u00B0");
-    } else
-      result << _(" COG Unavailable");
+          row << wxString::Format(
+              " %03d%c(M)", wxRound(m_callbacks.get_mag(COG)) % 360, 0x00B0);
+      } else
+        row << " ---";
+    }
+    wxString dest = trimAISField(Destination);
+    if (dest.Len()) {
+      if (row.Len()) row << "  ";
+      row << dest;
+    }
+    if (row.Len()) {
+      if (result.Len()) result << "\n";
+      result << row;
+    }
   }
 
+  // Row 5: CPA TCPA
   if (g_bAISRolloverShowCPA && bCPA_Valid && Class != AIS_METEO) {
     if (result.Len()) result << "\n";
     result << _("CPA") << " " << FormatDistanceAdaptive(CPA) << " " << _("in")

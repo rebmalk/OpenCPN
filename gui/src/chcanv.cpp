@@ -4005,8 +4005,9 @@ void ChartCanvas::OnRolloverPopupTimerEvent(wxTimerEvent &event) {
 
         m_AISRollover_MMSI = FoundAIS_MMSI;
 
-        if (!m_pAISRolloverWin->IsActive()) {
-          wxString s = ptarget->GetRolloverString();
+        wxString s = ptarget->GetRolloverString();
+        // Nothing to show if all info block rows are switched off
+        if (!m_pAISRolloverWin->IsActive() && !s.IsEmpty()) {
           m_pAISRolloverWin->SetString(s);
 
           m_pAISRolloverWin->SetBestPosition(mouse_x, mouse_y, 16, 16,

@@ -47,6 +47,8 @@ extern bool g_always_send_rmb_rmc;  // See extended docs below
 extern bool g_bAISRolloverShowClass;
 extern bool g_bAISRolloverShowCOG;
 extern bool g_bAISRolloverShowCPA;
+extern bool g_bAISRolloverShowFlag;
+extern bool g_bAISRolloverShowName;
 extern bool g_bAllowShipToActive;
 extern bool g_bAutoAnchorMar;
 extern bool g_bAutoAnchorMark;
