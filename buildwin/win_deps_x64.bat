@@ -101,8 +101,8 @@ if not exist "%dest%\include\lzma" mkdir "%dest%\include\lzma"
 xcopy "%vcpkg%\include\lzma" "%dest%\include\lzma"  /I /s /y /q
 
 : zlib real names, per the Curl.cmake edit above
-copy "%vcpkg%\lib\z.lib" "%dest%\"
-copy "%vcpkg%\bin\z.dll" "%dest%\"
+copy "%vcpkg%\lib\libz.lib" "%dest%\z.lib"
+copy "%vcpkg%\bin\libz.dll" "%dest%\"
 copy "%vcpkg%\include\zlib.h" "%dest%\include"
 copy "%vcpkg%\include\zconf.h" "%dest%\include"
 
