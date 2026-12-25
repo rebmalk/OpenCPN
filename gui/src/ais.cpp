@@ -65,6 +65,7 @@
 #include "user_colors.h"
 
 extern OCPNPlatform *g_Platform;
+extern ColorScheme global_color_scheme;
 
 extern AISTargetQueryDialog *g_pais_query_dialog_active;
 
@@ -221,6 +222,50 @@ wxString ais8_001_22_notice_names[] = {
       "ID"),                  // 126
     _("Undefined (default)")  //, // 127
 };
+
+/**
+ * Colors used to render a blinking AIS target under alert
+ */
+wxColour g_ais_alert_color[2] = {wxColor(0xff, 0x00, 0x00),
+                                 wxColor(0xff, 0xff, 0x00)};
+
+/**
+ * Color slots of the custom "by ship type" AIS palette.
+ * Must stay in the same order as ais_type_palette[] below.
+ */
+enum AisTypeColor {
+  AIS_TYPE_COLOR_PURPLE = 0,  // Not available, reserved or "other" types
+  AIS_TYPE_COLOR_MAGENTA,     // WIG, towing, dredging, diving, tugs, tenders
+  AIS_TYPE_COLOR_BROWN,       // Fishing
+  AIS_TYPE_COLOR_GREY,        // Military
+  AIS_TYPE_COLOR_WHITE,       // Sailing and pleasure craft
+  AIS_TYPE_COLOR_GREEN,       // Cargo (and reserved 38, 39)
+  AIS_TYPE_COLOR_BLUE,        // High speed craft and passenger ships
+  AIS_TYPE_COLOR_ORANGE,      // Pilot vessel
+  AIS_TYPE_COLOR_YELLOW,      // SAR, law enforcement, medical, SAR aircraft...
+  AIS_TYPE_COLOR_RED,         // Tankers
+  AIS_TYPE_COLOR_COUNT
+};
+
+/**
+ * Custom AIS palette (day colors, RGB). Dusk and night dimming is applied
+ * later in AisGetColorByType().
+ */
+static const unsigned char ais_type_palette[AIS_TYPE_COLOR_COUNT][3] = {
+    {0x85, 0x4b, 0xb8},  // Purple  #854bb8
+    {0x91, 0x16, 0x6f},  // Magenta #91166f
+    {0x85, 0x6b, 0x46},  // Brown   #856b46
+    {0x45, 0x57, 0x5e},  // Grey    #45575e
+    {0xfa, 0xfa, 0xfa},  // White   #fafafa
+    {0x68, 0xe4, 0x56},  // Green   #68e456 (OpenCPN default green)
+    {0x07, 0x4d, 0x8a},  // Blue    #074d8a
+    {0xe0, 0x67, 0x04},  // Orange  #e06704
+    {0xf5, 0xcb, 0x36},  // Yellow  #f5cb36
+    {0xa3, 0x15, 0x27}   // Red     #a31527
+};
+
+static wxColour AisGetOpenCpnColor(AisTargetData *td);
+static wxColour AisGetColorByType(AisTargetData *td);
 
 static bool GetCanvasPointPix(ViewPort &vp, ChartCanvas *cp, double rlat,
                               double rlon, wxPoint *r) {
@@ -1037,36 +1082,19 @@ static void AISDrawTarget(AisTargetData *td, ocpnDC &dc, ViewPort &vp,
   dc.SetPen(wxPen(UBLCK));
 
   // Default color is green
-  wxColour UINFG = GetGlobalColor("UINFG");
-  wxBrush target_brush = wxBrush(UINFG);
+  wxBrush target_brush;
 
-  // Euro Inland targets render slightly differently, unless in InlandENC mode
-  if (td->b_isEuroInland && !g_bInlandEcdis)
-    target_brush = wxBrush(GetGlobalColor("TEAL1"));
-
-  // Target name comes from cache
-  if (td->b_nameFromCache) target_brush = wxBrush(GetGlobalColor("GREEN5"));
-
-  // and....
-  wxColour URED = GetGlobalColor("URED");
-  if (!td->b_nameValid) target_brush = wxBrush(GetGlobalColor("CHYLW"));
-
-  if ((td->Class == AIS_DSC) &&
-      ((td->ShipType == 12) || (td->ShipType == 16)))  // distress(relayed)
-    target_brush = wxBrush(URED);
-
-  if (td->b_SarAircraftPosnReport) target_brush = wxBrush(UINFG);
-
-  if ((td->n_alert_state == AIS_ALERT_SET) && (td->bCPA_Valid))
-    target_brush = wxBrush(URED);
-
-  if ((td->n_alert_state == AIS_ALERT_NO_DIALOG_SET) && (td->bCPA_Valid) &&
-      (!td->b_isFollower))
-    target_brush = wxBrush(URED);
-
-  if (td->b_positionDoubtful) target_brush = wxBrush(GetGlobalColor("UINFF"));
+  switch (g_ais_color_set) {
+    case 1:  // Custom colorset, selected by AIS ship type
+      target_brush = wxBrush(AisGetColorByType(td));
+      break;
+    default:  // OpenCPN S52
+      target_brush = wxBrush(AisGetOpenCpnColor(td));
+      break;
+  }
 
   wxPen target_outline_pen(UBLCK, AIS_width_target_outline);
+  wxColour URED = GetGlobalColor("URED");
 
   //    Check for alarms here, maintained by AIS class timer tick
   if (((td->n_alert_state == AIS_ALERT_SET) && (td->bCPA_Valid)) ||
@@ -1971,4 +1999,177 @@ bool AnyAISTargetsOnscreen(ChartCanvas *cc, ViewPort &vp) {
   }
 
   return false;
+}
+
+static wxColour AisGetOpenCpnColor(AisTargetData *td) {
+  wxColour target_color = GetGlobalColor("UINFG");
+
+  // Euro Inland targets render slightly differently, unless in InlandENC mode
+  if (td->b_isEuroInland && !g_bInlandEcdis)
+    target_color = GetGlobalColor("TEAL1");
+
+  // Target name comes from cache
+  if (td->b_nameFromCache) target_color = GetGlobalColor("GREEN5");
+
+  // and....
+  wxColour URED = GetGlobalColor("URED");
+  wxColour UINFG = GetGlobalColor("UINFG");
+  if (!td->b_nameValid) target_color = GetGlobalColor("CHYLW");
+
+  if ((td->Class == AIS_DSC) &&
+      ((td->ShipType == 12) || (td->ShipType == 16)))  // distress(relayed)
+    target_color = URED;
+
+  if (td->b_SarAircraftPosnReport) target_color = UINFG;
+
+  if ((td->n_alert_state == AIS_ALERT_SET) && (td->bCPA_Valid))
+    target_color = URED;
+
+  if ((td->n_alert_state == AIS_ALERT_NO_DIALOG_SET) && (td->bCPA_Valid) &&
+      (!td->b_isFollower))
+    target_color = URED;
+
+  if (td->b_positionDoubtful) target_color = GetGlobalColor("UINFF");
+
+  return target_color;
+}
+
+/**
+ * Map an AIS ship type code to a slot of the custom palette.
+ * Only the type code is used: never the navigation status nor the
+ * transponder class.
+ * @param ship_type AIS ship type code (0..99) as sent by the vessel
+ * @return Index into ais_type_palette[]
+ */
+static int AisTypeColorIndex(int ship_type) {
+  // Codes whose color differs from the other codes of the same decade
+  switch (ship_type) {
+    case 30:  // Fishing
+      return AIS_TYPE_COLOR_BROWN;
+    case 31:  // Towing
+    case 32:  // Towing, long or wide tow
+    case 33:  // Dredging or underwater operations
+    case 34:  // Diving operations
+      return AIS_TYPE_COLOR_MAGENTA;
+    case 35:  // Military operations
+      return AIS_TYPE_COLOR_GREY;
+    case 36:  // Sailing
+    case 37:  // Pleasure craft
+      return AIS_TYPE_COLOR_WHITE;
+    case 38:  // Reserved
+    case 39:  // Reserved
+      return AIS_TYPE_COLOR_GREEN;
+    case 50:  // Pilot vessel
+      return AIS_TYPE_COLOR_ORANGE;
+    case 51:  // Search and rescue vessel
+    case 54:  // Anti-pollution equipment
+    case 55:  // Law enforcement
+    case 58:  // Medical transport
+    case 59:  // Noncombatant ship
+      return AIS_TYPE_COLOR_YELLOW;
+    case 52:  // Tug
+    case 53:  // Port tender
+    case 56:  // Spare, local vessel
+    case 57:  // Spare, local vessel
+      return AIS_TYPE_COLOR_MAGENTA;
+    default:
+      break;
+  }
+
+  // Codes sharing one color per decade
+  switch (ship_type / 10) {
+    case 2:  // Wing in ground
+      return AIS_TYPE_COLOR_MAGENTA;
+    case 4:  // High speed craft
+    case 6:  // Passenger
+      return AIS_TYPE_COLOR_BLUE;
+    case 7:  // Cargo
+      return AIS_TYPE_COLOR_GREEN;
+    case 8:  // Tanker
+      return AIS_TYPE_COLOR_RED;
+    default:  // 0..19 not available / reserved, 90..99 other, out of range
+      return AIS_TYPE_COLOR_PURPLE;
+  }
+}
+
+/**
+ * Tell if the ShipType field of the target holds a real AIS ship type code.
+ * OpenCPN reuses ShipType for its own purposes on targets that are not AIS
+ * vessels (GpsGate buddy: 52, ARPA: 55, APRS: 56, DSC: format specifier).
+ */
+static bool AisHasRealTypeCode(const AisTargetData *td) {
+  switch (td->Class) {
+    case AIS_GPSG_BUDDY:
+    case AIS_DSC:
+    case AIS_ARPA:
+    case AIS_APRS:
+    case AIS_BUOY:
+      return false;
+    default:
+      return true;
+  }
+}
+
+/**
+ * Get rendering color of the AIS target using the custom palette selected by
+ * its AIS ship type code. Color is adapted to match chart's rendering scheme
+ * (day/dusk/night). Targets under alert or distress blink between the alert
+ * colors, whatever their type. Other targets with a doubtful position are gray.
+ * @param td Pointer to the AIS target definition
+ * @return Color to use for rendering
+ */
+static wxColour AisGetColorByType(AisTargetData *td) {
+  // Compute blink boolean for alert rendering
+  bool blink = wxGetCurrentTime() & 0x01;
+  int ship_type = td->ShipType;
+
+  // Compute integer dim factor for day/dusk/night rendering
+  int dim_factor = 256;
+  switch (global_color_scheme) {
+    case GLOBAL_COLOR_SCHEME_DUSK:
+      dim_factor = (int)(0.8 * 256);
+      break;
+    case GLOBAL_COLOR_SCHEME_NIGHT:
+      dim_factor = (int)(0.3 * 256);
+      break;
+    default:
+      break;
+  }
+
+  // Select the palette slot from the ship type code only
+  int color_index;
+  if (td->b_SarAircraftPosnReport) {
+    // SAR aircraft position reports do not carry any ship type code
+    color_index = AIS_TYPE_COLOR_YELLOW;
+  } else if (!AisHasRealTypeCode(td)) {
+    color_index = AIS_TYPE_COLOR_PURPLE;
+  } else {
+    color_index = AisTypeColorIndex(ship_type);
+  }
+  wxColour target_color(ais_type_palette[color_index][0],
+                        ais_type_palette[color_index][1],
+                        ais_type_palette[color_index][2]);
+
+  // Check if the target is under alert or distress status. This takes
+  // priority over the color selected by type.
+  // AIS_ALERT_NO_DIALOG_SET is only used for followers, which do not blink.
+  if ((td->n_alert_state == AIS_ALERT_SET) ||
+      ((td->Class == AIS_DSC) &&
+       ((ship_type == 12) || (ship_type == 16)))) {  // distress(relayed)
+    if (blink) {
+      target_color = g_ais_alert_color[0];
+    } else {
+      target_color = g_ais_alert_color[1];
+    }
+  } else if (td->b_positionDoubtful) {
+    // Same gray as the default colors, already adapted to day/dusk/night
+    return GetGlobalColor("UINFF");
+  }
+
+  // Apply dim factor on color
+  target_color.Set((target_color.Red() * dim_factor) >> 8,
+                   (target_color.Green() * dim_factor) >> 8,
+                   (target_color.Blue() * dim_factor) >> 8);
+
+  return target_color;
 }
