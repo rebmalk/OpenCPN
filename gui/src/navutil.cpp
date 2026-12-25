@@ -271,6 +271,7 @@ int MyConfig::LoadMyConfig() {
   g_Show_Target_Name_Scale = 250000;
   g_bWplUsePosition = 0;
   g_WplAction = 0;
+  g_ais_color_set = 0;
   g_ais_cog_predictor_width = 3;
   g_ais_alert_dialog_sx = 200;
   g_ais_alert_dialog_sy = 200;
@@ -859,6 +860,7 @@ int MyConfig::LoadMyConfigRaw(bool bAsTemplate) {
   Read("ShowAISTargetNameScale", &g_Show_Target_Name_Scale);
   Read("bWplIsAprsPositionReport", &g_bWplUsePosition);
   Read("WplSelAction", &g_WplAction);
+  Read("AisColorSet", &g_ais_color_set);
   Read("AISCOGPredictorWidth", &g_ais_cog_predictor_width);
 
   Read("bAISAlertAudio", &g_bAIS_CPA_Alert_Audio);
@@ -2241,6 +2243,7 @@ void MyConfig::UpdateSettings() {
   Write("ShowAISTargetNameScale", g_Show_Target_Name_Scale);
   Write("bWplIsAprsPositionReport", g_bWplUsePosition);
   Write("WplSelAction", g_WplAction);
+  Write("AisColorSet", g_ais_color_set);
   Write("AISCOGPredictorWidth", g_ais_cog_predictor_width);
   Write("bShowScaledTargets", g_bAllowShowScaled);
   Write("AISScaledNumber", g_ShowScaled_Num);

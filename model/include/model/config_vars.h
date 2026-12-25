@@ -181,6 +181,7 @@ extern int g_ENCSoundingScaleFactor;
 extern int g_ENCTextScaleFactor;
 extern int g_GUIScaleFactor;
 extern double g_tile_basemap_zoom_factor;
+extern int g_ais_color_set;
 
 extern int g_iDistanceFormat;  // see extended docs below
 extern int g_iENCToolbarPosX;
