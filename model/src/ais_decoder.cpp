@@ -2209,10 +2209,10 @@ void AisDecoder::updateItem(const std::shared_ptr<AisTargetData> &pTargetData,
         pTargetData->b_positionDoubtful = false;
       }
 
-      /* Not implemented in SK server (2024-01)
-      if (item["value"].HasMember("altitude")) {
-        pTargetData->altitude = item["value"]["altitude "].GetInt();
-      }*/
+      if (item["value"].HasMember("altitude") &&
+          item["value"]["altitude"].IsNumber()) {
+        pTargetData->altitude = wxRound(item["value"]["altitude"].GetDouble());
+      }
     } else if (update_path == "navigation.speedOverGround" &&
                item["value"].IsNumber()) {
       pTargetData->SOG = item["value"].GetDouble() * ms_to_knot_factor;
