@@ -796,6 +796,8 @@ bool ConfigMgr::SaveTemplate(wxString fileName) {
   conf->Write("AISTargetListColumnOrder", g_AisTargetList_column_order);
   conf->Write("S57QueryDialogSizeX", g_S57_dialog_sx);
   conf->Write("S57QueryDialogSizeY", g_S57_dialog_sy);
+  conf->Write("bAISRolloverShowName", g_bAISRolloverShowName);
+  conf->Write("bAISRolloverShowFlag", g_bAISRolloverShowFlag);
   conf->Write("bAISRolloverShowClass", g_bAISRolloverShowClass);
   conf->Write("bAISRolloverShowCOG", g_bAISRolloverShowCOG);
   conf->Write("bAISRolloverShowCPA", g_bAISRolloverShowCPA);
@@ -1245,6 +1247,8 @@ bool ConfigMgr::CheckTemplate(wxString fileName) {
   CHECK_INT("bAISTargetListSortReverse", &g_bAisTargetList_sortReverse);
   CHECK_STR("AISTargetListColumnSpec", g_AisTargetList_column_spec);
   CHECK_STR("AISTargetListColumnOrder", g_AisTargetList_column_order);
+  CHECK_INT("bAISRolloverShowName", &g_bAISRolloverShowName);
+  CHECK_INT("bAISRolloverShowFlag", &g_bAISRolloverShowFlag);
   CHECK_INT("bAISRolloverShowClass", &g_bAISRolloverShowClass);
   CHECK_INT("bAISRolloverShowCOG", &g_bAISRolloverShowCOG);
   CHECK_INT("bAISRolloverShowCPA", &g_bAISRolloverShowCPA);

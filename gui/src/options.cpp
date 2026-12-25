@@ -5391,12 +5391,18 @@ void options::CreatePanel_AIS(size_t parent, int border_size,
                      wxCommandEventHandler(options::OnAISRolloverClick), NULL,
                      this);
 
-  pStatic_CallSign =
-      new wxStaticText(panelAIS, -1, _("\"Ship Name\" MMSI (Call Sign)"));
-  pStatic_CallSign->SetToolTip(
-      _("Display the ship name and MMSI (call sign) in the rollover info "
-        "block."));
-  rolloverSizer->Add(pStatic_CallSign, 1, wxALL, 2 * group_item_spacing);
+  m_pCheck_Rollover_Name =
+      new wxCheckBox(panelAIS, -1, _("\"Ship Name\" MMSI FL (Call Sign)"));
+  m_pCheck_Rollover_Name->SetToolTip(
+      _("Show the ship name, MMSI, two letter country code and call sign in "
+        "the rollover info block."));
+  rolloverSizer->Add(m_pCheck_Rollover_Name, 1, wxALL, 2 * group_item_spacing);
+
+  m_pCheck_Rollover_Flag = new wxCheckBox(panelAIS, -1, _("Ship Name - Flag"));
+  m_pCheck_Rollover_Flag->SetToolTip(
+      _("Show the ship name and the full name of the flag state in the "
+        "rollover info block."));
+  rolloverSizer->Add(m_pCheck_Rollover_Flag, 1, wxALL, 2 * group_item_spacing);
 
   m_pCheck_Rollover_Class =
       new wxCheckBox(panelAIS, -1, _("[Class] Type (Status)"));
@@ -5404,10 +5410,11 @@ void options::CreatePanel_AIS(size_t parent, int border_size,
       _("Show the AIS class, type, and status in the rollover info block."));
   rolloverSizer->Add(m_pCheck_Rollover_Class, 1, wxALL, 2 * group_item_spacing);
 
-  m_pCheck_Rollover_COG = new wxCheckBox(panelAIS, -1, _("SOG COG"));
+  m_pCheck_Rollover_COG =
+      new wxCheckBox(panelAIS, -1, _("SOG COG Destination"));
   m_pCheck_Rollover_COG->SetToolTip(
-      _("Show speed over ground (SOG) and course over ground (COG) in the "
-        "rollover info block."));
+      _("Show speed over ground (SOG), course over ground (COG) and "
+        "destination in the rollover info block."));
   rolloverSizer->Add(m_pCheck_Rollover_COG, 1, wxALL, 2 * group_item_spacing);
 
   m_pCheck_Rollover_CPA = new wxCheckBox(panelAIS, -1, _("CPA TCPA"));
@@ -6197,7 +6204,8 @@ void options::OnAISRolloverClick(wxCommandEvent& event) {
   m_pCheck_Rollover_Class->Enable(event.IsChecked());
   m_pCheck_Rollover_COG->Enable(event.IsChecked());
   m_pCheck_Rollover_CPA->Enable(event.IsChecked());
-  pStatic_CallSign->Enable(event.IsChecked());
+  m_pCheck_Rollover_Name->Enable(event.IsChecked());
+  m_pCheck_Rollover_Flag->Enable(event.IsChecked());
 }
 
 void options::OnCanvasConfigSelectClick(int ID, bool selected) {
@@ -6284,7 +6292,8 @@ void options::SetInitialSettings() {
   m_pCheck_Rollover_Class->Enable(g_bRollover);
   m_pCheck_Rollover_COG->Enable(g_bRollover);
   m_pCheck_Rollover_CPA->Enable(g_bRollover);
-  pStatic_CallSign->Enable(g_bRollover);
+  m_pCheck_Rollover_Name->Enable(g_bRollover);
+  m_pCheck_Rollover_Flag->Enable(g_bRollover);
 
   pZoomButtons->SetValue(g_bShowMuiZoomButtons);
 
@@ -6556,6 +6565,8 @@ void options::SetInitialSettings() {
   m_soundPanelDSC->GetCheckBox()->SetValue(g_bAIS_DSC_Alert_Audio);
 
   // Rollover
+  m_pCheck_Rollover_Name->SetValue(g_bAISRolloverShowName);
+  m_pCheck_Rollover_Flag->SetValue(g_bAISRolloverShowFlag);
   m_pCheck_Rollover_Class->SetValue(g_bAISRolloverShowClass);
   m_pCheck_Rollover_COG->SetValue(g_bAISRolloverShowCOG);
   m_pCheck_Rollover_CPA->SetValue(g_bAISRolloverShowCPA);
@@ -7545,6 +7556,8 @@ void options::ApplyChanges(wxCommandEvent& event) {
   m_pText_ACK_Timeout->GetValue().ToDouble(&g_AckTimeout_Mins);
 
   //   Rollover
+  g_bAISRolloverShowName = m_pCheck_Rollover_Name->GetValue();
+  g_bAISRolloverShowFlag = m_pCheck_Rollover_Flag->GetValue();
   g_bAISRolloverShowClass = m_pCheck_Rollover_Class->GetValue();
   g_bAISRolloverShowCOG = m_pCheck_Rollover_COG->GetValue();
   g_bAISRolloverShowCPA = m_pCheck_Rollover_CPA->GetValue();
