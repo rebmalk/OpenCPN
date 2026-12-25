@@ -37,8 +37,8 @@ struct AisMeteoData {
   int hour;              // UTC 24
   int minute;            // UTC 60
   int pos_acc;           // low = 0 GNSS
-  int wind_kn;           // NAN=127
-  int wind_gust_kn;      // kn NAN=127/122
+  double wind_kn;        // kn NAN=127/122
+  double wind_gust_kn;   // kn NAN=127/122
   int wind_dir;          // NAN=360
   int wind_gust_dir;     // NAN=360
   double air_temp;       // C NAN = -102.4

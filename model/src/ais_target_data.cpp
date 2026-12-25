@@ -901,7 +901,7 @@ wxString AisTargetData::BuildQueryResult() {
                            getUsrWindSpeedUnit(), met_data.wind_dir, 0x00B0);
 
       double userwindgustspeed = toUsrWindSpeed(met_data.wind_gust_kn);
-      wxString wspeedGust = wxString::Format("%.0f %s %d%c", userwindgustspeed,
+      wxString wspeedGust = wxString::Format("%.1f %s %d%c", userwindgustspeed,
                                              getUsrWindSpeedUnit(),
                                              met_data.wind_gust_dir, 0x00B0);
       if (met_data.wind_gust_kn >= 126) wspeedGust = "";
