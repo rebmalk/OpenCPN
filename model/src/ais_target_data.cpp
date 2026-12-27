@@ -919,7 +919,7 @@ wxString AisTargetData::BuildQueryResult() {
       if (met_data.water_lev_dev < 30.) {
         double userlevel = toUsrDepth(met_data.water_lev_dev);
         wlevel =
-            wxString::Format("%.1f %s %s", userlevel, getUsrDepthUnit(),
+            wxString::Format("%.2f %s %s", userlevel, getUsrDepthUnit(),
                              ais_meteo_get_trend(met_data.water_lev_trend));
         if (met_data.vertical_ref < 14) {
           wlevel_txt = _("Water level dev. Ref: ");
@@ -931,7 +931,7 @@ wxString AisTargetData::BuildQueryResult() {
       } else if (met_data.water_level > -32.) {
         double userlevel = toUsrDepth(met_data.water_level);
         wlevel =
-            wxString::Format("%.1f %s %s", userlevel, getUsrDepthUnit(),
+            wxString::Format("%.2f %s %s", userlevel, getUsrDepthUnit(),
                              ais_meteo_get_trend(met_data.water_lev_trend));
         wlevel_txt = _("Water level");
         if (met_data.water_level <= -32.) wlevel = "";
@@ -974,9 +974,9 @@ wxString AisTargetData::BuildQueryResult() {
       if (met_data.air_temp == -102.4) airtemp = "";
 
       wxString airpress =
-          wxString::Format("%d hPa %s", met_data.airpress,
+          wxString::Format("%.1f hPa %s", met_data.airpress,
                            ais_meteo_get_trend(met_data.airpress_tend));
-      const int ap = met_data.airpress;
+      const double ap = met_data.airpress;
       if (ap < 800 || ap >= 1310) airpress = "";
 
       html << vertSpacer << rowStart << _("Air Temperatur")
@@ -986,7 +986,7 @@ wxString AisTargetData::BuildQueryResult() {
     }
 
     if (met_data.rel_humid < 101 || met_data.dew_point < 50.) {
-      wxString humid = wxString::Format("%d%c", met_data.rel_humid, '%');
+      wxString humid = wxString::Format("%.1f%c", met_data.rel_humid, '%');
       if (met_data.rel_humid >= 101) humid = "";
 
       double usertempDew = toUsrTemp(met_data.dew_point);
@@ -1186,14 +1186,14 @@ wxString AisTargetData::GetRolloverString() {
       result << _("Water level deviation");
       double userdepth;
       userdepth = toUsrDepth(met_data.water_lev_dev);
-      result << wxString::Format(": %.1f %s", userdepth, getUsrDepthUnit());
+      result << wxString::Format(": %.2f %s", userdepth, getUsrDepthUnit());
 
     } else if (met_data.water_level > -32.) {
       if (result.Len()) result << "\n";
       result << _("Water level");
       double userdepth;
       userdepth = toUsrDepth(met_data.water_level);
-      result << wxString::Format(": %.1f %s", userdepth, getUsrDepthUnit());
+      result << wxString::Format(": %.2f %s", userdepth, getUsrDepthUnit());
     }
 
     if (met_data.current < 25.) {
@@ -1230,7 +1230,7 @@ wxString AisTargetData::GetRolloverString() {
     if (met_data.airpress > 799 && met_data.airpress < 1310) {
       if (met_data.air_temp == -102.4 && result.Len()) result << "\n";
       result << _("Air press");
-      result << wxString::Format(": %d hPa", met_data.airpress);
+      result << wxString::Format(": %.1f hPa", met_data.airpress);
     }
 
     if (met_data.hor_vis < 12.) {
