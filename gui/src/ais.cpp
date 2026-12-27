@@ -257,7 +257,7 @@ static const unsigned char ais_type_palette[AIS_TYPE_COLOR_COUNT][3] = {
     {0x8a, 0x67, 0x3c},  // Brown   #8a673c (custom)
     {0x45, 0x57, 0x5e},  // Grey    #45575e (custom)
     {0xfa, 0xfa, 0xfa},  // White   #fafafa
-    {0x68, 0xe4, 0x56},  // Green   #68e456 (Kiwi / Green Pine - OpenCPN default green)
+    {0x68, 0xe4, 0x56},  // Green   #68e456 (Kiwi / Green Pine - OCPN default)
     {0x00, 0xbf, 0xff},  // Blue    #00bfff (DeepSkyBlue)
     {0xff, 0x8c, 0x00},  // Orange  #ff8c00 (DarkOrange)
     {0xff, 0xd7, 0x00},  // Yellow  #ffd700 (Gold)
