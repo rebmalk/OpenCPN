@@ -42,9 +42,9 @@ struct AisMeteoData {
   int wind_dir;          // NAN=360
   int wind_gust_dir;     // NAN=360
   double air_temp;       // C NAN = -102.4
-  int rel_humid;         // % NAN = 101
+  double rel_humid;      // % NAN = 101
   double dew_point;      // NAN = 501(50.1)
-  int airpress;          // value+799 hPa NAN = 511(1310)
+  double airpress;       // value+799 hPa NAN = 511(1310)
   int airpress_tend;     // NAN = 3
   double hor_vis;        // NAN = 127(12.7)
   bool hor_vis_GT;       // Greater than
