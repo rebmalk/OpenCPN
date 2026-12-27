@@ -252,16 +252,16 @@ enum AisTypeColor {
  * later in AisGetColorByType().
  */
 static const unsigned char ais_type_palette[AIS_TYPE_COLOR_COUNT][3] = {
-    {0x85, 0x4b, 0xb8},  // Purple  #854bb8
-    {0x91, 0x16, 0x6f},  // Magenta #91166f
-    {0x85, 0x6b, 0x46},  // Brown   #856b46
-    {0x45, 0x57, 0x5e},  // Grey    #45575e
+    {0x8a, 0x2b, 0xe2},  // Purple  #8a2be2 (BlueViolet)
+    {0xff, 0x00, 0xff},  // Magenta #ff00ff
+    {0x8a, 0x67, 0x3c},  // Brown   #8a673c (custom)
+    {0x45, 0x57, 0x5e},  // Grey    #45575e (custom)
     {0xfa, 0xfa, 0xfa},  // White   #fafafa
-    {0x68, 0xe4, 0x56},  // Green   #68e456 (OpenCPN default green)
-    {0x07, 0x4d, 0x8a},  // Blue    #074d8a
-    {0xe0, 0x67, 0x04},  // Orange  #e06704
-    {0xf5, 0xcb, 0x36},  // Yellow  #f5cb36
-    {0xa3, 0x15, 0x27}   // Red     #a31527
+    {0x68, 0xe4, 0x56},  // Green   #68e456 (Kiwi / Green Pine - OCPN default)
+    {0x00, 0xbf, 0xff},  // Blue    #00bfff (DeepSkyBlue)
+    {0xff, 0x8c, 0x00},  // Orange  #ff8c00 (DarkOrange)
+    {0xff, 0xd7, 0x00},  // Yellow  #ffd700 (Gold)
+    {0xdc, 0x14, 0x3c}   // Red     #dc143c (Crimson)
 };
 
 static wxColour AisGetOpenCpnColor(AisTargetData *td);
