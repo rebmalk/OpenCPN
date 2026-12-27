@@ -83,7 +83,7 @@ struct AisBoxStyle {
     border =
         wxColour(fill.Red() * 2 / 5, fill.Green() * 2 / 5, fill.Blue() * 2 / 5);
     radius = 9.0;
-    border_width = 2.0;
+    border_width = 1.0;
   }
 };
 
