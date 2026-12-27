@@ -1266,7 +1266,7 @@ static void AISDrawTarget(AisTargetData *td, ocpnDC &dc, ViewPort &vp,
           dc.SetBrush(target_brush);
           dc.StrokeCircle(PredPoint.x, PredPoint.y,
                           0.6 * AIS_intercept_bar_circle_diameter *
-                                    AIS_user_scale_factor * targetscale / 100);
+                              AIS_user_scale_factor * targetscale / 100);
 #endif
 #endif
         }
