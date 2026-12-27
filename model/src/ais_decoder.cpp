@@ -2423,7 +2423,7 @@ void AisDecoder::updateItem(const std::shared_ptr<AisTargetData> &pTargetData,
       pTargetData->met_data.dew_point = KelvinToC(item["value"].GetDouble());
     } else if (update_path == "environment.outside.pressure" &&
                item["value"].IsNumber()) {
-            pTargetData->met_data.airpress = item["value"].GetDouble() / 100;
+      pTargetData->met_data.airpress = item["value"].GetDouble() / 100;
     } else if (update_path == "environment.water.level" &&
                item["value"].IsNumber()) {
       pTargetData->met_data.water_lev_dev = item["value"].GetDouble();
